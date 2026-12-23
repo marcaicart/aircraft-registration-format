@@ -13,6 +13,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const NO_HYPHEN_ISO2 = new Set([
   "US", // N12345
   "JP", // JA1234
+  "KR", // HL8276
 ]);
 
 // Countries whose real nationality mark is shorter than the ITU blocks the
@@ -27,6 +28,15 @@ const NATIONALITY_MARK: Record<string, string> = {
   Germany: "D",
   Canada: "C", // C-F / C-G / C-I
   Zimbabwe: "Z", // Z-xxx; Z2 is an ITU block
+  Liechtenstein: "HB", // shares Switzerland's HB; HB0/HB3Y/HBL are not aircraft marks
+};
+
+// Countries where the source lists ITU blocks that do not even start with the
+// real mark: only the mark is kept. South Korea's DS/DT/D7-D9 would otherwise
+// take over German registrations such as D-SABC.
+const SOLE_MARK: Record<string, string> = {
+  Algeria: "7T",
+  "South Korea": "HL",
 };
 
 // Prefixes the source lacks but that are in real use (ITU allots PPA–PYZ to Brazil).
@@ -52,8 +62,12 @@ const countryRows = parse(countryCsv, { columns: true, skip_empty_lines: true })
 
 const byCountry = new Map<string, CountryEntry>();
 
+// Sub-entries (military, gliders...) are skipped, except for the countries that
+// have no "general" row at all: their prefixes can only come from those rows.
+const hasGeneralRow = new Set(countryRows.filter((r) => r.description === "general").map((r) => r.nation));
+
 for (const row of countryRows) {
-  if (row.description !== "general") continue; // skip military/other sub-entries for now
+  if (row.description !== "general" && hasGeneralRow.has(row.nation)) continue;
 
   const [iso2, iso3] = parsePyList(row["iso codes"]);
   const prefixes = parsePyList(row.callsign);
@@ -77,6 +91,8 @@ for (const row of countryRows) {
 }
 
 for (const entry of byCountry.values()) {
+  const soleMark = SOLE_MARK[entry.country];
+  if (soleMark) entry.prefixes = [soleMark];
   const mark = NATIONALITY_MARK[entry.country];
   if (mark) entry.prefixes = entry.prefixes.filter((p) => p === mark || !p.startsWith(mark));
   for (const p of EXTRA_PREFIXES[entry.country] ?? []) if (!entry.prefixes.includes(p)) entry.prefixes.push(p);

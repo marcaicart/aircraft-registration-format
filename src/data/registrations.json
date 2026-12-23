@@ -22,6 +22,16 @@
   },
   {
     "type": "country",
+    "country": "Algeria",
+    "iso2": "DZ",
+    "iso3": "DZA",
+    "prefixes": [
+      "7T"
+    ],
+    "noHyphen": false
+  },
+  {
+    "type": "country",
     "country": "Andorra",
     "iso2": "AD",
     "iso3": "AND",
@@ -1368,10 +1378,7 @@
     "iso2": "LI",
     "iso3": "LIE",
     "prefixes": [
-      "HB",
-      "HB0",
-      "HB3Y",
-      "HBL"
+      "HB"
     ],
     "noHyphen": false
   },
@@ -1382,6 +1389,16 @@
     "iso3": "LTU",
     "prefixes": [
       "LY"
+    ],
+    "noHyphen": false
+  },
+  {
+    "type": "country",
+    "country": "Luxembourg",
+    "iso2": "LU",
+    "iso3": "LUX",
+    "prefixes": [
+      "LX"
     ],
     "noHyphen": false
   },
@@ -2172,6 +2189,16 @@
       "ZU"
     ],
     "noHyphen": false
+  },
+  {
+    "type": "country",
+    "country": "South Korea",
+    "iso2": "KR",
+    "iso3": "KOR",
+    "prefixes": [
+      "HL"
+    ],
+    "noHyphen": true
   },
   {
     "type": "country",

@@ -40,6 +40,53 @@ describe("nationality mark vs ITU blocks (regression)", () => {
   });
 });
 
+describe("countries without a general row in the source data", () => {
+  it.each([
+    ["LXVCA", "LX-VCA", "Luxembourg"],
+    ["LX-VCA", "LX-VCA", "Luxembourg"],
+    ["HL8276", "HL8276", "South Korea"],
+    ["HL-8276", "HL8276", "South Korea"],
+    ["7TVKS", "7T-VKS", "Algeria"],
+    ["7T-VKS", "7T-VKS", "Algeria"],
+  ])("%s -> %s (%s)", (raw, formatted, country) => {
+    expect(formatRegistration(raw)).toMatchObject({ formatted, country });
+  });
+
+  it.each(["D-SABC", "D-TABC"])("%s stays German (no Korean ITU blocks)", (reg) => {
+    expect(formatRegistration(reg.replace("-", ""))).toMatchObject({ formatted: reg, country: "Germany" });
+  });
+});
+
+describe("Swiss registrations are not split on Liechtenstein's prefixes", () => {
+  it.each(["HB-LLJ", "HB-LUT", "HB-0AB", "HB-3YAB", "HB-JHA", "HB-1234"])("%s", (reg) => {
+    for (const raw of [reg, reg.replace("-", "")]) {
+      expect(formatRegistration(raw)).toMatchObject({ formatted: reg, prefix: "HB", country: "Switzerland" });
+    }
+  });
+});
+
+describe("unchanged behaviour", () => {
+  it.each([
+    ["B-18901", "B-18901", "Taiwan"],
+    ["B-KPA", "B-KPA", "Hong Kong"],
+    ["B-2045", "B-2045", "China"],
+    ["2-CLRK", "2-CLRK", "Guernsey"],
+    ["RA-73001", "RA-73001", "Russia"],
+    ["UP-B1701", "UP-B1701", "Kazakhstan"],
+    ["T7-ABC", "T7-ABC", "San Marino"],
+    ["9H-QAA", "9H-QAA", "Malta"],
+    ["ER-AXV", "ER-AXV", "Moldova"],
+    ["ZK-NZE", "ZK-NZE", "New Zealand"],
+    ["EC-MXY", "EC-MXY", "Spain"],
+    ["N123AB", "N123AB", "United States"],
+    ["A6--RJD", "A6-RJD", "United Arab Emirates"],
+    ["D-AGWI", "D-AGWI", "Germany"],
+    ["C-FMDG", "C-FMDG", "Canada"],
+  ])("%s -> %s (%s)", (raw, formatted, country) => {
+    expect(formatRegistration(raw)).toMatchObject({ formatted, country });
+  });
+});
+
 describe("invalid input", () => {
   it.each(["", "   ", "-", "QQQ999", "not-a-registration", "D-AGWIXYZ"])("%j -> null", (raw) => {
     expect(formatRegistration(raw)).toBeNull();

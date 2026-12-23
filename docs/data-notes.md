@@ -50,7 +50,6 @@ checked against ICAO Annex 7 / Wikipedia "List of aircraft registration prefixes
 |---|---|
 | Russia `R` vs `RA`/`RF` | Real marks are `RA` and `RF`; `R` is the block. Collapsing would break `RA-12345`. |
 | Eswatini `3D` vs `3DA…3DM` | Current mark is `3DC` (3DC-AAA), so collapsing to `3D` would break it. Fiji's `3DN–3DZ` blocks still win for `3DN…`–`3DZ…`; Fiji's real mark is `DQ` — unverified whether Eswatini uses those letters, so not changed. |
-| Liechtenstein `HB` vs `HB0/HB3Y/HBL` | Liechtenstein shares `HB`; whether `HB-L…` is a real Liechtenstein sub-series could not be verified. Unchanged. |
 | Taiwan `B` vs `BM…BX` | Taiwan marks are `B`+5 digits, so the letter blocks never match a real registration. Harmless. |
 | Netherlands `PA–PI`, Spain `EA–EH`, France `HW…TX`, UK `ZB…ZQ`, US `AA–AL/K/W`, Japan `JB–JS`, Australia `VI…VZ`, Brazil `PQ/PS/PV…` | Not nested under the real mark, so they don't affect real registrations (US/Japan are `noHyphen` anyway). |
 | Hong Kong `B-H/B-K/B-L`, Macau `B-M`, France `F-OD/F-OH`, UK territories `VP-x/VQ-x` | Genuine sub-series with hyphen; correct. |
@@ -62,14 +61,39 @@ checked against ICAO Annex 7 / Wikipedia "List of aircraft registration prefixes
 - Canada's pre-1957 `CF-xxx` series is now written `C-Fxxx`; the two are indistinguishable once the hyphen is stripped, and the modern form is far more common.
 - Y2–Y9 (former East Germany) remain listed under Germany; no real registration uses them.
 
+## Fixed in 0.1.4
+
+**Algeria, South Korea and Luxembourg were missing.** They are the only
+countries in the source with no `general` row, and the generator skipped every
+other row. For countries without a `general` row the prefixes now come from
+their sub-entries. `SOLE_MARK` then keeps only the real mark for Algeria (`7T`)
+and South Korea (`HL`): the other prefixes are ITU blocks, and Korea's
+`DS`/`DT`/`D7`-`D9` would take over German registrations (`D-SABC`).
+
+South Korean registrations are written without a hyphen (`HL8276`, see
+Wikipedia "Aircraft registration"). Known limitation: the ultralight series is
+written `HL-C001`, and comes out as `HLC001`.
+
+**Swiss registrations were split on Liechtenstein's prefixes** (`HB-LLJ` read
+as `HBL-LJ`). Both countries share `HB-AAA` to `HB-ZZZ` (Wikipedia "List of
+aircraft registration prefixes"); the source's `HB0`, `HB3Y` and `HBL` are not
+listed there as aircraft marks (`HB0` is Liechtenstein's amateur radio prefix).
+They are dropped, so `HB` always reads as Switzerland and Liechtenstein is no
+longer returned.
+
 ## Scope / known limitations
 
-- Only covers general civil registrations (military sub-entries from the
-  source dataset are not included; the small set of international
-  organizations — ICAO, UN, WMO — is).
+- Aimed at civil registrations, plus a small set of international
+  organizations (ICAO, UN, WMO). Sub-entries of the source dataset (military
+  and so on) are not used, except to get the prefix of countries with no
+  `general` row.
+- Military codes are not supported and may be read as a civil registration
+  (`CAF-001` comes out as Chile's `CA-F001`).
+- Suffixes longer than 5 characters are rejected, which includes Luxembourg's
+  NATO AWACS (`LX-N90442`).
 - The "no hyphen" convention list (`src/data/registrations.json`'s
-  `noHyphen` flag) is hand-curated and currently only covers the US and
-  Japan — corrections and additions welcome.
+  `noHyphen` flag) is hand-curated and currently only covers the US, Japan
+  and South Korea — corrections and additions welcome.
 - Ambiguous or malformed input returns `null` rather than guessing. This is
   enforced by `MAX_SUFFIX_LENGTH` in `src/format.ts`: a match is only
   accepted if what follows the prefix is no longer than 5 characters, the
@@ -79,7 +103,7 @@ checked against ICAO Annex 7 / Wikipedia "List of aircraft registration prefixes
   starts with the US's `N` — would be accepted and formatted as if it were a
   real registration (fixed in 0.1.2, see CHANGELOG/git history).
 - `getFlagEmoji` is purely mechanical (letters → Unicode regional
-  indicators), so it works for all 214 countries in the dataset, but two
+  indicators), so it works for all 217 countries in the dataset, but two
   entries use codes outside Unicode's officially guaranteed flag set: `XK`
   (Kosovo, a user-assigned code, not an official ISO 3166-1 entry) and `AN`
   (the former Netherlands Antilles, withdrawn from ISO 3166-1 in 2010). For

@@ -65,6 +65,11 @@ has been stable since 2020, and we may hand-edit entries here to fix errors.
 For known data ambiguities, edge cases, and other implementation details,
 see [docs/data-notes.md](./docs/data-notes.md).
 
+## Development
+
+The published package runs on Node 18 or later. Building and testing it needs
+Node 22.18+ or 24.11+.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE). Third-party data attribution in
